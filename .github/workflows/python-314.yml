@@ -1,0 +1,31 @@
+name: Python 3.14 smoke check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  windows-python-314:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Check Python syntax
+        run: python -m compileall -q train.py app.py smoke_check.py
+      - name: Import dependencies
+        run: python -c "import numpy, requests, streamlit, tensorflow; from PIL import Image; print('TensorFlow', tensorflow.__version__)"
+      - name: Check model build and save/load
+        run: python smoke_check.py
+
