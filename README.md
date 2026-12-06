@@ -1,125 +1,127 @@
-# CNN Image Classifier (CIFAR-10)
+# CIFAR-10 Image Classifier
 
-A beginner project that teaches image classification in small steps. It trains two models on CIFAR-10: a small CNN made from scratch and an ImageNet-pretrained ResNet50. A Streamlit page lets you upload an image or give it an image URL.
+**Train two image classifiers, compare their predictions, and try them in a small web app.** This project uses TensorFlow and Streamlit to make computer vision approachable while still showing the pieces of a practical machine learning workflow.
 
-## Before you begin
+[![Python 3.14](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![TensorFlow 2.22](https://img.shields.io/badge/TensorFlow-2.22-FF6F00?logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
+[![Streamlit](https://img.shields.io/badge/App-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Python 3.14 smoke check](https://github.com/Daivik-Reddy/Image_Classification/actions/workflows/python-314.yml/badge.svg)](https://github.com/Daivik-Reddy/Image_Classification/actions/workflows/python-314.yml)
 
-You need **64-bit CPython 3.14**, Visual Studio Code, and an internet connection for the first CIFAR-10 download. This setup uses TensorFlow 2.22.0. On Windows, TensorFlow runs on the CPU; training ResNet50 can take a long time. GPU training on Windows requires WSL2 or a cloud service such as Colab. You do not need to reach a particular accuracy: results change with hardware, training time, and settings.
+## What it does
 
-## Step 1: Open this folder in VS Code
+The project trains and compares two models on [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html), a collection of 60,000 small color images across ten classes:
 
-1. Install Python and Visual Studio Code if they are not already installed.
-2. In VS Code, choose **File → Open Folder…** and select `cnn-image-classifier`.
-3. If asked, install the Microsoft Python extension.
-4. Choose **Terminal → New Terminal**. The terminal should show this project folder.
+| Model | How it learns | Saved model |
+| --- | --- | --- |
+| Custom CNN | Learns visual patterns from scratch using convolution, batch normalization, pooling, dropout, and image augmentation | `models/cnn.keras` |
+| ResNet50 | Starts with ImageNet-pretrained features, then learns a CIFAR-10 classification head | `models/resnet50.keras` |
 
-## Step 2: Make a clean Python workspace
+After training, the Streamlit app accepts an uploaded picture or a direct image URL and predicts one of the ten CIFAR-10 labels.
 
-In the VS Code terminal, run these commands one at a time:
+## Example result
 
-```powershell
-py -3.14 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-python --version
-python -c "import tensorflow as tf; print('TensorFlow', tf.__version__)"
-```
+In one Windows and Python 3.14 run, the custom CNN reached **59.4% test accuracy after five epochs**. Your result may differ with hardware, software versions, and training settings. Five epochs are a quick learning run, not a fully tuned benchmark.
 
-The version check should print Python 3.14.x and TensorFlow 2.22.0. To check that both model types can predict and save/reload before training, run:
+## Try it on Windows
 
-```powershell
-python smoke_check.py
-```
+You need 64-bit Python 3.14 and Git. TensorFlow runs on the CPU on native Windows; ResNet50 training can take a while. For GPU training, use WSL2 or a cloud service such as Google Colab.
 
-If PowerShell says scripts are disabled, open the VS Code terminal dropdown and choose **Command Prompt**, then run:
+### 1. Download and open the project
 
-```bat
-py -3.14 -m venv .venv
-.venv\Scripts\activate.bat
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-python --version
-python -c "import tensorflow as tf; print('TensorFlow', tf.__version__)"
-```
-
-## Step 3: Teach the first model
-
-In the terminal, run:
+In PowerShell, choose a location for the project and run:
 
 ```powershell
-python train.py --model cnn --epochs 5
-```
-
-The computer downloads CIFAR-10, shows training progress, and saves `models/cnn.keras`. Five epochs are a short practice run. Later, try `--epochs 20` if your computer has enough time and memory.
-
-## Step 4: Teach ResNet50
-
-Run:
-
-```powershell
-python train.py --model resnet50 --epochs 5
-```
-
-This downloads ResNet50's ImageNet starting weights, enlarges CIFAR-10's tiny pictures to 224×224, trains a small classifier head, and saves `models/resnet50.keras`. The first run can take a while and needs more memory. CIFAR-10 has ten everyday object categories, so neither model can name every possible thing in a photo.
-
-## Step 5: Open the picture app
-
-Run:
-
-```powershell
-streamlit run app.py
-```
-
-A browser page opens. Pick a model, upload a picture, or paste a direct image URL, then press **Classify**. The URL must point to an image file that your computer can access. The model predicts one of CIFAR-10's ten labels.
-
-## What each file does
-
-- `train.py` downloads the lessons (CIFAR-10), builds, trains, and saves a model.
-- `app.py` is the Streamlit picture app.
-- `smoke_check.py` checks that both models can build, predict, save, and reload.
-- `requirements.txt` lists the Python add-ons.
-- `models/` is where trained model files go. These files are generated by training and are not uploaded to GitHub.
-
-## Open this project from GitHub
-
-The project files are saved in [Daivik-Reddy/Image_Classification](https://github.com/Daivik-Reddy/Image_Classification).
-
-1. Install Git for Windows if it is not already installed.
-2. Open PowerShell in the folder where you want the project to live.
-3. Run these commands:
-
-```powershell
+cd "$env:USERPROFILE\Documents"
 git clone https://github.com/Daivik-Reddy/Image_Classification.git
 cd Image_Classification
 code .
 ```
 
-VS Code opens the downloaded project. Then follow Steps 2–5 above to install the add-ons, train a model, and start the app.
+If `code .` does not open VS Code, open VS Code and choose **File → Open Folder…**, then select the `Image_Classification` folder.
 
-## Save future changes to GitHub
+### 2. Create an isolated Python environment
 
-After changing files in VS Code, open its terminal in the project folder and run:
-
-```powershell
-git add .
-git commit -m "Describe my change"
-git push
-```
-
-GitHub may ask you to sign in in a browser. Never put your password or access token in a Python file. The `.gitignore` file keeps your private Python workspace and large trained model files out of GitHub.
-
-## Try a tiny change
-
-Open `train.py`, find `--epochs`, and change the number in the terminal command. Open `app.py` to see how the uploaded picture becomes numbers a model can read. Save your changes with:
+In VS Code, choose **Terminal → New Terminal**. Run these commands from the `Image_Classification` folder:
 
 ```powershell
-git add .
-git commit -m "Describe my change"
-git push
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-## What the score means
+Check the installed versions:
 
-Accuracy is the fraction of test pictures the model guessed correctly. A score is not guaranteed: it depends on training settings and hardware. ResNet50 is a large model and can be slow on a CPU. This is a learning demo, not a general-purpose recognition service.
+```powershell
+.\.venv\Scripts\python.exe --version
+.\.venv\Scripts\python.exe -c "import tensorflow as tf; print('TensorFlow', tf.__version__)"
+```
+
+The expected versions are Python 3.14.x and TensorFlow 2.22.0. The first install downloads TensorFlow and its dependencies, so it can take several minutes.
+
+### 3. Check the models
+
+```powershell
+.\.venv\Scripts\python.exe smoke_check.py
+```
+
+This builds both model types and checks that they can make a prediction and save and reload a model. It does not train on CIFAR-10.
+
+### 4. Train the custom CNN
+
+```powershell
+.\.venv\Scripts\python.exe train.py --model cnn --epochs 5
+```
+
+The first run downloads CIFAR-10. Training prints progress and saves the model to `models/cnn.keras`. Try more epochs later, for example `--epochs 20`, if your computer has enough time and memory.
+
+### 5. Try transfer learning
+
+```powershell
+.\.venv\Scripts\python.exe train.py --model resnet50 --epochs 5
+```
+
+This downloads ResNet50's ImageNet weights, resizes CIFAR-10 images for the network, and saves `models/resnet50.keras`. This model needs more memory and can be much slower on a CPU.
+
+### 6. Launch the app
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Choose a model in the page, upload a JPG/PNG/WebP picture or paste a direct image URL, and select **Classify**. Train the selected model first if the app says its model file is missing. Stop the app with **Ctrl+C** in the terminal.
+
+## The ten labels
+
+The classifier can predict only these CIFAR-10 categories:
+
+`airplane` · `automobile` · `bird` · `cat` · `deer` · `dog` · `frog` · `horse` · `ship` · `truck`
+
+It is a learning demo, not a general-purpose image recognizer. The confidence shown by the model is not a guarantee that its guess is correct.
+
+## Project files
+
+```text
+Image_Classification/
+├── .github/workflows/python-314.yml   # Windows Python 3.14 compatibility check
+├── .vscode/settings.json              # Selects this project's virtual environment
+├── .python-version                    # Python version hint for supported tools
+├── app.py                             # Streamlit image classification app
+├── requirements.txt                   # Python dependencies
+├── smoke_check.py                     # Builds and checks both model types
+└── train.py                           # CIFAR-10 training entry point
+```
+
+Trained `.keras` models are generated under `models/` and ignored by Git because they can be large. Train the model on each new computer, or copy the model files separately if you want to reuse an already-trained model.
+
+## Python 3.14 check
+
+GitHub Actions runs the dependency install, syntax check, package imports, and model build/predict/save/reload smoke check on a Windows Python 3.14 runner for pushes and pull requests to `main`.
+
+## Research
+
+The transfer learning model is based on the ResNet architecture introduced in [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385) by He et al. (CVPR 2016).
+
+## License
+
+No license has been added to this repository yet.
 
