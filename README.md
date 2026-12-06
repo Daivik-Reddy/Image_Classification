@@ -4,7 +4,7 @@ A beginner project that teaches image classification in small steps. It trains t
 
 ## Before you begin
 
-You need Python 3.10 or 3.11, Visual Studio Code, and an internet connection for the first CIFAR-10 download. Training works on a CPU but can take a long time. A GPU is optional. You do not need to reach a particular accuracy: results change with hardware, training time, and settings.
+You need **64-bit CPython 3.14**, Visual Studio Code, and an internet connection for the first CIFAR-10 download. This setup uses TensorFlow 2.22.0. On Windows, TensorFlow runs on the CPU; training ResNet50 can take a long time. GPU training on Windows requires WSL2 or a cloud service such as Colab. You do not need to reach a particular accuracy: results change with hardware, training time, and settings.
 
 ## Step 1: Open this folder in VS Code
 
@@ -18,19 +18,23 @@ You need Python 3.10 or 3.11, Visual Studio Code, and an internet connection for
 In the VS Code terminal, run these commands one at a time:
 
 ```powershell
-py -3.11 -m venv .venv
+py -3.14 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+python --version
+python -c "import tensorflow as tf; print('TensorFlow', tf.__version__)"
 ```
 
 If PowerShell says scripts are disabled, open the VS Code terminal dropdown and choose **Command Prompt**, then run:
 
 ```bat
-py -3.11 -m venv .venv
+py -3.14 -m venv .venv
 .venv\Scripts\activate.bat
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+python --version
+python -c "import tensorflow as tf; print('TensorFlow', tf.__version__)"
 ```
 
 ## Step 3: Teach the first model
