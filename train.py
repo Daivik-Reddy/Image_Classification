@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-import tensorflow as tf
+import numpy as np
 from tensorflow import keras
 from tensorflow.keras import layers
 
@@ -37,7 +37,20 @@ def build_resnet50():
     x = layers.Resizing(224, 224)(inputs)
     x = layers.RandomFlip("horizontal")(x)
     x = layers.RandomRotation(0.08)(x)
-    x = layers.Lambda(keras.applications.resnet50.preprocess_input)(x)
+    # ResNet50's ImageNet weights expect BGR input with ImageNet means removed.
+    # A frozen 1x1 convolution performs that transform and saves cleanly in .keras files.
+    preprocess = layers.Conv2D(
+        filters=3,
+        kernel_size=1,
+        use_bias=True,
+        trainable=False,
+        name="resnet50_preprocessing",
+    )
+    x = preprocess(x)
+    kernel = np.zeros((1, 1, 3, 3), dtype=np.float32)
+    kernel[0, 0] = [[0, 0, 1], [0, 1, 0], [1, 0, 0]]
+    bias = np.array([-103.939, -116.779, -123.68], dtype=np.float32)
+    preprocess.set_weights([kernel, bias])
     backbone = keras.applications.ResNet50(
         include_top=False, weights="imagenet", input_shape=(224, 224, 3)
     )
