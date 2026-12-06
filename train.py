@@ -32,7 +32,7 @@ def build_cnn():
     return keras.Model(inputs, outputs, name="small_cifar_cnn")
 
 
-def build_resnet50():
+def build_resnet50(weights="imagenet"):
     inputs = keras.Input(shape=(32, 32, 3))
     x = layers.Resizing(224, 224)(inputs)
     x = layers.RandomFlip("horizontal")(x)
@@ -52,7 +52,7 @@ def build_resnet50():
     bias = np.array([-103.939, -116.779, -123.68], dtype=np.float32)
     preprocess.set_weights([kernel, bias])
     backbone = keras.applications.ResNet50(
-        include_top=False, weights="imagenet", input_shape=(224, 224, 3)
+        include_top=False, weights=weights, input_shape=(224, 224, 3)
     )
     backbone.trainable = False
     x = backbone(x, training=False)
