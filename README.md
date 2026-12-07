@@ -117,6 +117,27 @@ Trained `.keras` models are generated under `models/` and ignored by Git because
 
 GitHub Actions runs the dependency install, syntax check, package imports, and model build/predict/save/reload smoke check on a Windows Python 3.14 runner for pushes and pull requests to `main`.
 
+## Run with Docker
+
+Docker packages the Python runtime, application, and Python dependencies together. Install Docker Desktop (or Docker Engine with Compose), then run these commands from the repository folder:
+
+```powershell
+docker compose build
+docker compose run --rm --entrypoint python image-classifier train.py --model cnn --epochs 5
+docker compose up
+```
+
+Open [http://localhost:8501](http://localhost:8501). To train the transfer-learning model instead, run `docker compose run --rm --entrypoint python image-classifier train.py --model resnet50 --epochs 5` before starting the app. The first training run downloads CIFAR-10; ResNet50 also downloads its ImageNet weights. Compose keeps trained models and the Keras download cache in named volumes, so they persist when the container is recreated.
+
+Change the browser-facing port with `HOST_PORT`, for example:
+
+```powershell
+$env:HOST_PORT = "8502"
+docker compose up --build
+```
+
+Then open [http://localhost:8502](http://localhost:8502). The container listens on port 8501 by default. The image does not include trained model files; train once as shown above, or provide an existing `.keras` model in the `models` volume. The TensorFlow image is large, and another computer must download or receive the built image once; Docker avoids reinstalling each Python package separately on that computer.
+
 ## Research
 
 The transfer learning model is based on the ResNet architecture introduced in [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385) by He et al. (CVPR 2016).
