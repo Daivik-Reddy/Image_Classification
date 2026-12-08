@@ -103,8 +103,11 @@ It is a learning demo, not a general-purpose image recognizer. The confidence sh
 ```text
 Image_Classification/
 ├── .github/workflows/python-314.yml   # Windows Python 3.14 compatibility check
+├── .dockerignore                      # Files excluded from Docker builds
 ├── .vscode/settings.json              # Selects this project's virtual environment
 ├── .python-version                    # Python version hint for supported tools
+├── compose.yaml                       # Container runtime and persistent model/cache volumes
+├── Dockerfile                         # Python image, dependencies, and Streamlit entry point
 ├── app.py                             # Streamlit image classification app
 ├── requirements.txt                   # Python dependencies
 ├── smoke_check.py                     # Builds and checks both model types
@@ -124,10 +127,11 @@ Docker packages the Python runtime, application, and Python dependencies togethe
 ```powershell
 docker compose build
 docker compose run --rm --entrypoint python image-classifier train.py --model cnn --epochs 5
+docker compose run --rm --entrypoint python image-classifier train.py --model resnet50 --epochs 5
 docker compose up
 ```
 
-Open [http://localhost:8501](http://localhost:8501). To train the transfer-learning model instead, run `docker compose run --rm --entrypoint python image-classifier train.py --model resnet50 --epochs 5` before starting the app. The first training run downloads CIFAR-10; ResNet50 also downloads its ImageNet weights. Compose keeps trained models and the Keras download cache in named volumes, so they persist when the container is recreated.
+The first training run downloads CIFAR-10; ResNet50 also downloads its ImageNet weights. Wait for both training commands to finish, then start the app. Compose keeps both trained models and the Keras download cache in named volumes, so they remain available when the container is recreated. Open [http://localhost:8501](http://localhost:8501) and choose either model.
 
 Change the browser-facing port with `HOST_PORT`, for example:
 
